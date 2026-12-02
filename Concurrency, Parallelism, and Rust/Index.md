@@ -82,3 +82,9 @@ Course notes covering concurrency primitives, parallel decomposition, memory saf
   - [[Concurrency, Parallelism, and Rust/Writing Multithreaded Code/Bank Account Traces|Bank Account Traces]] — Unsynchronized, mutex, and barrier executions
   - [[Concurrency, Parallelism, and Rust/Writing Multithreaded Code/Edge Cases and Failure Modes|Edge Cases and Failure Modes]] — Deadlock, double-locking, stragglers, and flag signaling (beyond lecture)
   - [[Concurrency, Parallelism, and Rust/Writing Multithreaded Code/Deep Dive|Deep Dive]] — x86-64 TSO vs ARM memory models (beyond lecture)
+
+- [[Concurrency, Parallelism, and Rust/Async|Async]] — One thread per client vs threadpools, non-blocking syscalls and `epoll`, event loops, continuation passing, goroutines vs stackless coroutines, Rust futures and Tokio, cancellation, and choosing the right tool
+- [[Concurrency, Parallelism, and Rust/Concurrency at scale|Concurrency at Scale]] — Many-machine concurrency, dataflow engines, MapReduce (map, reduce, shuffle), Spark RDDs and narrow vs wide dependencies, and task vs actor models
+
+### Study Material
+- [[Concurrency, Parallelism, and Rust/Study Guide|Study Guide]] — Topic checklist linked to notes, plus 145 practice questions with collapsible answers across all topics above
