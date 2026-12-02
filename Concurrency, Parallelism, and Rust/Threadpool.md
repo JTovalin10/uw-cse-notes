@@ -419,6 +419,7 @@ Each worker is a clerk at a counter. If there is a ticket in the pile, take the 
 ---
 
 ## Related
+- [[Concurrency, Parallelism, and Rust/Concurrency at Scale|Concurrency at Scale]]: why pools exist, work stealing, and the injector queue
 - [[Concurrency, Parallelism, and Rust/Introduction to Rust/Closures and Trait Objects|Closures and Trait Objects]]
 - [[Concurrency, Parallelism, and Rust/Introduction to Rust/Smart Pointers|Smart Pointers]]
 - [[Concurrency, Parallelism, and Rust/Threads and Shared State in Rust|Threads and Shared State in Rust]]
