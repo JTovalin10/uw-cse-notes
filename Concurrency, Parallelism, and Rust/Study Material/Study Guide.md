@@ -34,12 +34,12 @@ This guide is built from the notes in this course. Part 1 lists the topics to kn
 - Compiler and hardware reordering, `volatile`, fences: [[Concurrency, Parallelism, and Rust/Writing Multithreaded Code/Memory Reordering and Fences|Memory Reordering and Fences]]
 
 ## 5. Cache Coherence and Memory Consistency
-- Write-back, write-allocate, valid/dirty/tag, MSI, MESI, MOESI, MESIF, snooping vs directory: [[Concurrency, Parallelism, and Rust/Cache Coherence|Cache Coherence]]
-- Coherence vs consistency, SC, store buffers, x86-TSO, PSO, ARM, fences, message passing, `Ordering`: [[Concurrency, Parallelism, and Rust/Memory Consistency|Memory Consistency]]
+- Write-back, write-allocate, valid/dirty/tag, MSI, MESI, MOESI, MESIF, snooping vs directory: [[Concurrency, Parallelism, and Rust/Memory Models/Cache Coherence|Cache Coherence]]
+- Coherence vs consistency, SC, store buffers, x86-TSO, PSO, ARM, fences, message passing, `Ordering`: [[Concurrency, Parallelism, and Rust/Memory Models/Memory Consistency|Memory Consistency]]
 
 ## 6. Deadlock and Model Checking
-- Wait-for graph, four conditions, lock ordering, `try_lock` and livelock, Banker's Algorithm: [[Concurrency, Parallelism, and Rust/Deadlocks|Deadlocks]]
-- Safety vs liveness, state-space reductions, Loom, Shuttle, LTL: [[Concurrency, Parallelism, and Rust/Model Checking|Model Checking]]
+- Wait-for graph, four conditions, lock ordering, `try_lock` and livelock, Banker's Algorithm: [[Concurrency, Parallelism, and Rust/Correctness and Verification/Deadlocks|Deadlocks]]
+- Safety vs liveness, state-space reductions, Loom, Shuttle, LTL: [[Concurrency, Parallelism, and Rust/Correctness and Verification/Model Checking|Model Checking]]
 
 ## 7. Coroutines, Stacks, and Channels
 - Why coroutines, cooperative vs preemptive, design space (stackful, lazy vs eager spawn): [[Concurrency, Parallelism, and Rust/Coroutines/Limits of OS Threads and the Coroutine Abstraction|Limits of OS Threads and the Coroutine Abstraction]]
@@ -62,11 +62,11 @@ This guide is built from the notes in this course. Part 1 lists the topics to kn
 - Traits, bounds, `Drop`, marker traits, `Iterator`: [[Concurrency, Parallelism, and Rust/Introduction to Rust/Traits|Traits]]
 - Closure capture, `move`, `Fn`/`FnMut`/`FnOnce`, static vs dynamic dispatch, vtables: [[Concurrency, Parallelism, and Rust/Introduction to Rust/Closures and Trait Objects|Closures and Trait Objects]]
 - `Box`, `Rc`, `Arc`, `Send`, `Sync`, `Arc<Mutex<T>>`: [[Concurrency, Parallelism, and Rust/Introduction to Rust/Smart Pointers|Smart Pointers]]
-- `RefCell`, interior mutability, `thread::spawn`, `thread::scope`, poisoning, atomics, `Condvar`: [[Concurrency, Parallelism, and Rust/Threads and Shared State in Rust|Threads and Shared State in Rust]]
+- `RefCell`, interior mutability, `thread::spawn`, `thread::scope`, poisoning, atomics, `Condvar`: [[Concurrency, Parallelism, and Rust/Introduction to Rust/Threads and Shared State in Rust|Threads and Shared State in Rust]]
 
 ## 10. Homework Topics
-- ThreadPool (Homework 7): [[Concurrency, Parallelism, and Rust/Threadpool|Threadpool]]
-- Cuckoo hashmap: [[Concurrency, Parallelism, and Rust/Cuckoo Hashmap|Cuckoo Hashmap]]
+- ThreadPool (Homework 7): [[Concurrency, Parallelism, and Rust/Homework Projects/Threadpool|Threadpool]]
+- Cuckoo hashmap: [[Concurrency, Parallelism, and Rust/Homework Projects/Cuckoo Hashmap|Cuckoo Hashmap]]
 
 ---
 
@@ -937,4 +937,4 @@ h.join().unwrap();
 ## Related
 
 - [[Concurrency, Parallelism, and Rust/Index|Concurrency, Parallelism, and Rust: Index]]: master navigation hub
-- [[Concurrency, Parallelism, and Rust/Threadpool|Threadpool]] and [[Concurrency, Parallelism, and Rust/Cuckoo Hashmap|Cuckoo Hashmap]]: homework-driven notes
+- [[Concurrency, Parallelism, and Rust/Homework Projects/Threadpool|Threadpool]] and [[Concurrency, Parallelism, and Rust/Homework Projects/Cuckoo Hashmap|Cuckoo Hashmap]]: homework-driven notes

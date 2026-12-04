@@ -1,4 +1,4 @@
-# Concurrency: Concurrency at Scale
+# Concurrency, Parallelism, and Rust: Concurrency Across Machines
 
 Main problem: how do we have concurrency on **many machines**? They do not have shared memory, machines can fail, and communication is costly.
 - scenario: the data doesn't fit on one machine
@@ -8,7 +8,7 @@ Main problem: how do we have concurrency on **many machines**? They do not have 
 
 ## Attempts
 ### Threadpool on each machine
-- each machine runs a [[Concurrency, Parallelism, and Rust/Threadpool|threadpool]]; machines send and receive results to coordinate, but moving data costs time
+- each machine runs a [[Concurrency, Parallelism, and Rust/Homework Projects/Threadpool|threadpool]]; machines send and receive results to coordinate, but moving data costs time
 - works well for embarrassingly parallel work with little communication
 - works badly when
 	- tasks need each other's results -> intermediate data moves across the network
@@ -122,8 +122,8 @@ MapReduce may be a good idea for writing certain types of general-purpose comput
 	- our first try: a pool on every machine
 
 ## Related
-- [[Concurrency, Parallelism, and Rust/Threadpool|Threadpool]]
-- [[Concurrency, Parallelism, and Rust/Async|Async]]
+- [[Concurrency, Parallelism, and Rust/Homework Projects/Threadpool|Threadpool]]
+- [[Concurrency, Parallelism, and Rust/Scaling and Async/Async|Async]]
 - [[Concurrency, Parallelism, and Rust/Decomposition/Functional and Hybrid Decomposition|Functional and Hybrid Decomposition]]
 
 ## Industry Standard Terms

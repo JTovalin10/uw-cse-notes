@@ -61,8 +61,8 @@ flowchart LR
 ## Making Cuckoo Support Simultaneous Inserts
 
 - If inserts don't overlap in buckets, we can just lock the bucket and add.
-- Inserts that do overlap need more care, because acquiring the locks for both buckets can lead to a deadlock (see [[Concurrency, Parallelism, and Rust/Deadlocks|Deadlocks]]).
-  - If we have a global ordering, we can never get a deadlock, as we grab locks from lowest to largest (see [[Concurrency, Parallelism, and Rust/Deadlocks#Two Threads, Two Locks, and the Wait-For Graph|the wait-for graph]]).
+- Inserts that do overlap need more care, because acquiring the locks for both buckets can lead to a deadlock (see [[Concurrency, Parallelism, and Rust/Correctness and Verification/Deadlocks|Deadlocks]]).
+  - If we have a global ordering, we can never get a deadlock, as we grab locks from lowest to largest (see [[Concurrency, Parallelism, and Rust/Correctness and Verification/Deadlocks#Two Threads, Two Locks, and the Wait-For Graph|the wait-for graph]]).
   - Without one, we need an algorithm that can detect the deadlock and "abort".
 
 ### Tips
@@ -84,7 +84,7 @@ flowchart LR
 
 ## Testing with Loom
 
-- **[[Concurrency, Parallelism, and Rust/Model Checking#Loom|Loom]]**: exhaustively tests all concurrent interleavings to reproduce rare bugs.
+- **[[Concurrency, Parallelism, and Rust/Correctness and Verification/Model Checking#Loom|Loom]]**: exhaustively tests all concurrent interleavings to reproduce rare bugs.
 - Varies the order in which threads pass synchronization points such as `lock()`.
 - Looks only at join points of the code.
 - Tries to skip equivalent executions for efficiency.
@@ -104,10 +104,10 @@ flowchart LR
 
 ## Related
 
-- [[Concurrency, Parallelism, and Rust/Deadlocks|Deadlocks]]: lock ordering and why a global order prevents deadlock
+- [[Concurrency, Parallelism, and Rust/Correctness and Verification/Deadlocks|Deadlocks]]: lock ordering and why a global order prevents deadlock
 - [[Concurrency, Parallelism, and Rust/Writing Multithreaded Code/Mutual Exclusion Locks|Mutual Exclusion Locks]]
-- [[Concurrency, Parallelism, and Rust/Model Checking|Model Checking]]: Loom and exhaustive interleaving exploration
-- [[Concurrency, Parallelism, and Rust/Threads and Shared State in Rust|Threads and Shared State in Rust]]: `Mutex` and `MutexGuard`
+- [[Concurrency, Parallelism, and Rust/Correctness and Verification/Model Checking|Model Checking]]: Loom and exhaustive interleaving exploration
+- [[Concurrency, Parallelism, and Rust/Introduction to Rust/Threads and Shared State in Rust|Threads and Shared State in Rust]]: `Mutex` and `MutexGuard`
 - [[Concurrency, Parallelism, and Rust/Introduction to Rust/Closures and Trait Objects|Closures and Trait Objects]]: `dyn Trait`, vtables, and dispatch
 
 ## Industry Standard Terms

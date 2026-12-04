@@ -20,14 +20,7 @@ Course notes covering concurrency primitives, parallel decomposition, memory saf
   - [[Concurrency, Parallelism, and Rust/Introduction to Rust/Traits|Traits]] — Trait bounds, `Drop`, marker traits, `derive`, associated types, `Iterator`, and closures
   - [[Concurrency, Parallelism, and Rust/Introduction to Rust/Closures and Trait Objects|Closures and Trait Objects]] — Closure capture and `move`, `Fn`/`FnMut`/`FnOnce`, static vs dynamic dispatch, `dyn Trait`, fat pointers, and vtables
   - [[Concurrency, Parallelism, and Rust/Introduction to Rust/Smart Pointers|Smart Pointers]] — `Box`, `Rc`, `Arc`, `Send` and `Sync`, and `Arc<Mutex<T>>`
-- [[Concurrency, Parallelism, and Rust/Threads and Shared State in Rust|Threads and Shared State in Rust]] — Safe vs unsafe Rust, `Rc` and `RefCell` interior mutability, `thread::spawn` and `thread::scope`, `Arc`, `Send` and `Sync`, `Mutex` poisoning, atomics, and `Condvar`
-- [[Concurrency, Parallelism, and Rust/Deadlocks|Deadlocks]] — Wait-for graphs, dining philosophers, the four deadlock conditions, lock ordering, `try_lock` and livelock, and the Banker's Algorithm
-- [[Concurrency, Parallelism, and Rust/Model Checking|Model Checking]] — Safety vs liveness, state-space explosion and reductions, Loom and Shuttle, and temporal logic
-- [[Concurrency, Parallelism, and Rust/Cache Coherence|Cache Coherence]] — Write-back and write-allocate caches, coherence guarantees, MSI/MESI/MOESI/MESIF states, snooping vs directories, false sharing, and why coherence is not atomicity
-- [[Concurrency, Parallelism, and Rust/Memory Consistency|Memory Consistency]] — Coherence vs consistency, sequential consistency, store buffers and x86-TSO, SC/TSO/PSO/ARM reordering table, fences, message passing, compiler reordering, and the data-race rule in C, C++ and Rust
-- [[Concurrency, Parallelism, and Rust/Cuckoo Hashmap|Cuckoo Hashmap]] — Two-bucket hashing, kick-out insertion, insertion paths and loops, concurrent inserts with lock ordering, Loom testing, and enum vs trait object dispatch
-- [[Concurrency, Parallelism, and Rust/Threadpool|Threadpool]] — Homework 7: a shared work queue of `Box<dyn FnOnce() + Send + 'static>` closures, closure capture and the `Fn` hierarchy, `submit` and `JobHandle::join` over an `mpsc` channel, `drop` vs `cancel_pending`, and `thread_local!` worker state
-- [[Concurrency, Parallelism, and Rust/Concurrency at Scale|Concurrency at Scale]] — Why a thread per node/data item fails, fixed-size thread pools of run-to-completion closures, contention, per-thread queues with work stealing and the injector queue, pools as a second scheduling layer, CPU-bound vs I/O-bound work, Rayon `par_iter`, and core pinning
+  - [[Concurrency, Parallelism, and Rust/Introduction to Rust/Threads and Shared State in Rust|Threads and Shared State in Rust]] — Safe vs unsafe Rust, `Rc` and `RefCell` interior mutability, `thread::spawn` and `thread::scope`, `Arc`, `Send` and `Sync`, `Mutex` poisoning, atomics, and `Condvar`
 - [[Concurrency, Parallelism, and Rust/Decomposition/Decomposition|Decomposition]] — Domain decomposition, functional pipelining, dynamic load balancing, task granularity, and Amdahl's/Gustafson's scaling laws
   - [[Concurrency, Parallelism, and Rust/Decomposition/Concurrency vs Parallelism and the Decomposition Mandate|Concurrency vs Parallelism and the Decomposition Mandate]] — Core distinction and why work must be decomposed
   - [[Concurrency, Parallelism, and Rust/Decomposition/Domain Decomposition|Domain Decomposition]] — Data partitioning with block and cyclic strategies
@@ -84,8 +77,22 @@ Course notes covering concurrency primitives, parallel decomposition, memory saf
   - [[Concurrency, Parallelism, and Rust/Writing Multithreaded Code/Edge Cases and Failure Modes|Edge Cases and Failure Modes]] — Deadlock, double-locking, stragglers, and flag signaling (beyond lecture)
   - [[Concurrency, Parallelism, and Rust/Writing Multithreaded Code/Deep Dive|Deep Dive]] — x86-64 TSO vs ARM memory models (beyond lecture)
 
-- [[Concurrency, Parallelism, and Rust/Async|Async]] — One thread per client vs threadpools, non-blocking syscalls and `epoll`, event loops, continuation passing, goroutines vs stackless coroutines, Rust futures and Tokio, cancellation, and choosing the right tool
-- [[Concurrency, Parallelism, and Rust/Concurrency at scale|Concurrency at Scale]] — Many-machine concurrency, dataflow engines, MapReduce (map, reduce, shuffle), Spark RDDs and narrow vs wide dependencies, and task vs actor models
+### Correctness and Verification
+- [[Concurrency, Parallelism, and Rust/Correctness and Verification/Deadlocks|Deadlocks]] — Wait-for graphs, dining philosophers, the four deadlock conditions, lock ordering, `try_lock` and livelock, and the Banker's Algorithm
+- [[Concurrency, Parallelism, and Rust/Correctness and Verification/Model Checking|Model Checking]] — Safety vs liveness, state-space explosion and reductions, Loom and Shuttle, and temporal logic
+
+### Memory Models
+- [[Concurrency, Parallelism, and Rust/Memory Models/Cache Coherence|Cache Coherence]] — Write-back and write-allocate caches, coherence guarantees, MSI/MESI/MOESI/MESIF states, snooping vs directories, false sharing, and why coherence is not atomicity
+- [[Concurrency, Parallelism, and Rust/Memory Models/Memory Consistency|Memory Consistency]] — Coherence vs consistency, sequential consistency, store buffers and x86-TSO, SC/TSO/PSO/ARM reordering table, fences, message passing, compiler reordering, and the data-race rule in C, C++ and Rust
+
+### Scaling and Async
+- [[Concurrency, Parallelism, and Rust/Scaling and Async/Concurrency at Scale|Concurrency at Scale]] — Why a thread per node/data item fails, fixed-size thread pools of run-to-completion closures, contention, per-thread queues with work stealing and the injector queue, pools as a second scheduling layer, CPU-bound vs I/O-bound work, Rayon `par_iter`, and core pinning
+- [[Concurrency, Parallelism, and Rust/Scaling and Async/Concurrency Across Machines|Concurrency Across Machines]] — Many-machine concurrency, dataflow engines, MapReduce (map, reduce, shuffle), Spark RDDs and narrow vs wide dependencies, and task vs actor models
+- [[Concurrency, Parallelism, and Rust/Scaling and Async/Async|Async]] — One thread per client vs threadpools, non-blocking syscalls and `epoll`, event loops, continuation passing, goroutines vs stackless coroutines, Rust futures and Tokio, cancellation, and choosing the right tool
+
+### Homework Projects
+- [[Concurrency, Parallelism, and Rust/Homework Projects/Threadpool|Threadpool]] — Homework 7: a shared work queue of `Box<dyn FnOnce() + Send + 'static>` closures, closure capture and the `Fn` hierarchy, `submit` and `JobHandle::join` over an `mpsc` channel, `drop` vs `cancel_pending`, and `thread_local!` worker state
+- [[Concurrency, Parallelism, and Rust/Homework Projects/Cuckoo Hashmap|Cuckoo Hashmap]] — Two-bucket hashing, kick-out insertion, insertion paths and loops, concurrent inserts with lock ordering, Loom testing, and enum vs trait object dispatch
 
 ### Study Material
-- [[Concurrency, Parallelism, and Rust/Study Guide|Study Guide]] — Topic checklist linked to notes, plus 145 practice questions with collapsible answers across all topics above
+- [[Concurrency, Parallelism, and Rust/Study Material/Study Guide|Study Guide]] — Topic checklist linked to notes, plus 145 practice questions with collapsible answers across all topics above

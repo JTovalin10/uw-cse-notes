@@ -11,7 +11,7 @@
 
 ## From One Location to Many
 
-- **Coherence** (see [[Concurrency, Parallelism, and Rust/Cache Coherence|Cache Coherence]]): the writes to **one** location are seen in one order.
+- **Coherence** (see [[Concurrency, Parallelism, and Rust/Memory Models/Cache Coherence|Cache Coherence]]): the writes to **one** location are seen in one order.
 - **Consistency** (today): in what order does a core see accesses to **different** locations?
 - Every location can be coherent while a core still sees writes to two locations in an order that no interleaving gives. This is the whole point of the lecture.
 - Review the store-buffer example from lecture 05 (see [[Concurrency, Parallelism, and Rust/Writing Multithreaded Code/Memory Reordering and Fences|Memory Reordering and Fences]]) after this lecture.
@@ -41,7 +41,7 @@ print r0, r1
   - `1 0`: the mirror image.
   - `1 1`: both stores run before either load.
 - `0 0` needs **both loads to run before both stores**. Each thread's load comes after its own store in program order, so no interleaving does that.
-- Caches are coherent (see [[Concurrency, Parallelism, and Rust/Cache Coherence|Cache Coherence]]): no core reads a stale copy of `x` or `y`. So coherence alone does not explain a `0 0`; something else must.
+- Caches are coherent (see [[Concurrency, Parallelism, and Rust/Memory Models/Cache Coherence|Cache Coherence]]): no core reads a stale copy of `x` or `y`. So coherence alone does not explain a `0 0`; something else must.
 
 ```mermaid
 flowchart LR
@@ -279,6 +279,29 @@ flowchart LR
 - Release and acquire only work when the acquire **reads the value the release wrote**.
 - These orderings do not fix store buffering: without `SeqCst` we can still get `0 0`. Release only says what cannot move from above it to below it; it says nothing about what below it cannot move up.
 
+### Release/Acquire in Rust: Message Passing
+
+The message-passing (MP) program from above, written with Rust atomics:
+
+```rust
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering::*};
+
+static DATA: AtomicU32 = AtomicU32::new(0);
+static READY: AtomicBool = AtomicBool::new(false);
+
+// thread 0 (producer)
+DATA.store(42, Relaxed);          // (1) write the data
+READY.store(true, Release);       // (2) publish: (1) cannot move below this
+
+// thread 1 (consumer)
+while !READY.load(Acquire) {}     // (3) wait: (4) cannot move above this
+assert_eq!(DATA.load(Relaxed), 42); // (4) guaranteed to see 42
+```
+
+- The release at (2) and the acquire at (3) **pair up** once (3) reads the `true` written by (2). Everything thread 0 did before (2) is then visible to thread 1 after (3).
+- `DATA` itself can be `Relaxed`: the Release/Acquire pair on `READY` carries the ordering for it.
+- **If `READY` is stored with `Relaxed` instead of `Release`** (and loaded with `Acquire`): there is no release to pair with, so `DATA == 42` is **not guaranteed**. The store to `READY` may become visible before the store to `DATA`, which is the PSO/ARM `1 0` result from above. On x86 hardware this usually still appears to work, because the hardware does not reorder store with store, but the compiler is also free to reorder, so the guarantee is gone either way (see the hardware note in the Deep Dive).
+
 ### Which Ordering Should I Use?
 
 - A lock, channel, or `OnceLock`, when one fits.
@@ -287,7 +310,7 @@ flowchart LR
 - `Relaxed`: when no other data depends on the value, for example a counter read after every worker has joined.
   - Cache coherence is enough when we only read one location.
 
-See [[Concurrency, Parallelism, and Rust/Threads and Shared State in Rust|Threads and Shared State in Rust]] for atomics in Rust.
+See [[Concurrency, Parallelism, and Rust/Introduction to Rust/Threads and Shared State in Rust|Threads and Shared State in Rust]] for atomics in Rust.
 
 ---
 
@@ -318,7 +341,12 @@ Pretend there is one shared line at memory and cores take turns, each in the ord
 
 ## Deep Dive
 
-- **`AcqRel` vs `SeqCst`**: `AcqRel` on a read-modify-write is both an acquire (for the load half) and a release (for the store half), but it only orders accesses around the pairing on that one location. `SeqCst` adds a **single total order over all `SeqCst` accesses** that every thread agrees on. That total order is what rules out `0 0` in the store-buffering test; `AcqRel`/`Release`/`Acquire` alone do not.
+- **`AcqRel` vs `SeqCst`**: `AcqRel` on a read-modify-write is both an acquire (for the load half) and a release (for the store half). Like any release or acquire, it orders your **other** accesses around it, but the synchronization is only established between a release and an acquire that touch the **same location** (the acquire must read the released value). `SeqCst` adds a **single total order over all `SeqCst` accesses**, across different locations, that every thread agrees on. That total order is what rules out `0 0` in the store-buffering test; `AcqRel`/`Release`/`Acquire` alone do not.
+- **What the orderings cost in hardware**:
+  - On **x86-TSO**, stores are not reordered with stores and loads are not reordered with loads, so `Release` and `Acquire` need **no fence instruction**; they only stop the *compiler* from reordering. Only a `SeqCst` store needs extra work (an `xchg`, or a `mov` followed by `mfence`), because it must also prevent the store-then-load reordering that a store buffer causes.
+  - On **ARM**, all four reorderings are allowed, so `Release` and `Acquire` compile to special instructions (`stlr` and `ldar`), and `Relaxed` accesses really can be reordered by the hardware.
+  - Consequence: code that wrongly uses `Relaxed` where `Release`/`Acquire` is needed often **appears to work on x86 and breaks on ARM** (or when the compiler reorders it).
+- **Coherence and ordering together**: coherence (see [[Concurrency, Parallelism, and Rust/Memory Models/Cache Coherence|Cache Coherence]]) only decides the order of writes to one location *once they leave the store buffer*. Consistency is about what the buffering in front of the cache lets one core observe across different locations.
 - The two programs in this lecture are standard **litmus tests**: the first (store then load on two locations) is usually called **store buffering (SB)**, and the second is **message passing (MP)**. Each isolates exactly one pair from the four-kinds-of-reordering table, so running them on a machine shows which relaxations it has.
 - The rule in C, C++ and Rust is often summarized as **data-race-free implies sequentially consistent (DRF-SC)** when all atomics use `SeqCst`. The language gives you SC if you promise no data races.
 - For how real memory systems and coherence interact with consistency in a datacenter machine, see [[Datacenter Systems/Server Memory Systems/Memory Consistency and Cache Coherence|Memory Consistency and Cache Coherence]].
@@ -327,11 +355,11 @@ Pretend there is one shared line at memory and cores take turns, each in the ord
 
 ## Related
 
-- [[Concurrency, Parallelism, and Rust/Cache Coherence|Cache Coherence]]: coherence orders one location; consistency orders many
+- [[Concurrency, Parallelism, and Rust/Memory Models/Cache Coherence|Cache Coherence]]: coherence orders one location; consistency orders many
 - [[Concurrency, Parallelism, and Rust/Writing Multithreaded Code/Memory Reordering and Fences|Memory Reordering and Fences]]: compiler and hardware reordering, `mfence`
 - [[Concurrency, Parallelism, and Rust/Threads and Cores/SMT and Out-of-Order Execution|SMT and Out-of-Order Execution]]
 - [[Concurrency, Parallelism, and Rust/Writing Multithreaded Code/Data Races and Interleavings|Data Races and Interleavings]]
-- [[Concurrency, Parallelism, and Rust/Threads and Shared State in Rust|Threads and Shared State in Rust]]: atomics and `Ordering`
+- [[Concurrency, Parallelism, and Rust/Introduction to Rust/Threads and Shared State in Rust|Threads and Shared State in Rust]]: atomics and `Ordering`
 - [[Datacenter Systems/Server Memory Systems/Memory Consistency and Cache Coherence|Memory Consistency and Cache Coherence]]
 
 ## Industry Standard Terms

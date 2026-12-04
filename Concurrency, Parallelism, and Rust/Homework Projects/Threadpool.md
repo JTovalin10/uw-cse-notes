@@ -162,7 +162,7 @@ Returns a new `ThreadPool` struct. It:
 
 What should each thread run when it is created? Some function (`worker_entrypoint`) that repeatedly tries to pull from the queue:
 
-- If the thread has nothing to run, it blocks on a condition variable (CV), waiting for work to be submitted. See [[Concurrency, Parallelism, and Rust/Threads and Shared State in Rust#Condvar|Condvar]].
+- If the thread has nothing to run, it blocks on a condition variable (CV), waiting for work to be submitted. See [[Concurrency, Parallelism, and Rust/Introduction to Rust/Threads and Shared State in Rust#Condvar|Condvar]].
 - If the ThreadPool has been stopped, it finishes the work on the queue and returns.
 
 All worker `thread_local!` state is initialized in `worker_entrypoint` (see [[#Thread Local]]).
@@ -308,7 +308,7 @@ let s_clone = BAR.with(|refcell| refcell.borrow().clone());     // access BAR
 - All code sections within each thread can potentially access `BAR`.
   - Therefore, we cannot hand out `&mut BAR`; we can only access `&BAR`.
   - Use `RefCell` for interior mutability.
-  - `RefCell` panics if there is more than one mutable reference to the inner `Option<String>` (see [[Concurrency, Parallelism, and Rust/Threads and Shared State in Rust#RefCell|RefCell]]).
+  - `RefCell` panics if there is more than one mutable reference to the inner `Option<String>` (see [[Concurrency, Parallelism, and Rust/Introduction to Rust/Threads and Shared State in Rust#RefCell|RefCell]]).
 - We can only access `&BAR` inside methods like `with()`.
   - This is how Rust prevents `&BAR` from being given to another thread. Otherwise, that `&BAR` would become dangling when `BAR` is destructed when its thread stops.
   - You do not need to understand this; it is a quirk of Rust.
@@ -387,7 +387,7 @@ Each worker is a clerk at a counter. If there is a ticket in the pile, take the 
 
 ## Deep Dive
 
-- **Why `'static`**: a thread given a plain `thread::spawn`-style closure may outlive the function that created it, so it cannot borrow from that function's stack. `thread::scope` (see [[Concurrency, Parallelism, and Rust/Threads and Shared State in Rust#Borrowing in a Thread|Borrowing in a Thread]]) relaxes this by guaranteeing the threads end before the scope does, but a long-lived pool cannot make that promise.
+- **Why `'static`**: a thread given a plain `thread::spawn`-style closure may outlive the function that created it, so it cannot borrow from that function's stack. `thread::scope` (see [[Concurrency, Parallelism, and Rust/Introduction to Rust/Threads and Shared State in Rust#Borrowing in a Thread|Borrowing in a Thread]]) relaxes this by guaranteeing the threads end before the scope does, but a long-lived pool cannot make that promise.
 - **One shared queue vs per-thread queues**: a single `Mutex`-protected queue is simple but all workers contend on one lock. Per-thread queues with **work stealing** reduce contention; see [[Concurrency, Parallelism, and Rust/Decomposition/Deep Dive|Decomposition Deep Dive]] and [[Concurrency, Parallelism, and Rust/Threads and Cores/Cache Topology and Scheduler Queues|Cache Topology and Scheduler Queues]].
 - **Why the `while` around the CV wait**: a woken thread must re-check the condition because another worker may have taken the work first; see [[Concurrency, Parallelism, and Rust/Implementing Threads/Implementing Synchronization Primitives#Condition Variable|Condition Variable]].
 
@@ -419,10 +419,10 @@ Each worker is a clerk at a counter. If there is a ticket in the pile, take the 
 ---
 
 ## Related
-- [[Concurrency, Parallelism, and Rust/Concurrency at Scale|Concurrency at Scale]]: why pools exist, work stealing, and the injector queue
+- [[Concurrency, Parallelism, and Rust/Scaling and Async/Concurrency at Scale|Concurrency at Scale]]: why pools exist, work stealing, and the injector queue
 - [[Concurrency, Parallelism, and Rust/Introduction to Rust/Closures and Trait Objects|Closures and Trait Objects]]
 - [[Concurrency, Parallelism, and Rust/Introduction to Rust/Smart Pointers|Smart Pointers]]
-- [[Concurrency, Parallelism, and Rust/Threads and Shared State in Rust|Threads and Shared State in Rust]]
+- [[Concurrency, Parallelism, and Rust/Introduction to Rust/Threads and Shared State in Rust|Threads and Shared State in Rust]]
 - [[Concurrency, Parallelism, and Rust/Decomposition/Dynamic Allocation and Granularity|Dynamic Allocation and Granularity]]
 - [[Concurrency, Parallelism, and Rust/Implementing Threads/Implementing Synchronization Primitives|Implementing Synchronization Primitives]]
 - [[Concurrency, Parallelism, and Rust/Coroutines/Coroutines|Coroutines]]

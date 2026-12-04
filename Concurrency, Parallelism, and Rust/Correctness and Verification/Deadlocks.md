@@ -155,10 +155,10 @@ fn is_safe(mut cash: u32, limit: &[u32], loan: &[u32]) -> bool {
 
 ## Related
 
-- [[Concurrency, Parallelism, and Rust/Model Checking|Model Checking]]: deadlock freedom as a safety property, and finding the schedule that deadlocks
+- [[Concurrency, Parallelism, and Rust/Correctness and Verification/Model Checking|Model Checking]]: deadlock freedom as a safety property, and finding the schedule that deadlocks
 - [[Concurrency, Parallelism, and Rust/Writing Multithreaded Code/Mutual Exclusion Locks|Mutual Exclusion Locks]]
 - [[Concurrency, Parallelism, and Rust/Writing Multithreaded Code/Edge Cases and Failure Modes|Edge Cases and Failure Modes]]: deadlock and double-locking
-- [[Concurrency, Parallelism, and Rust/Threads and Shared State in Rust|Threads and Shared State in Rust]]: `Mutex` and poisoning
+- [[Concurrency, Parallelism, and Rust/Introduction to Rust/Threads and Shared State in Rust|Threads and Shared State in Rust]]: `Mutex` and poisoning
 
 ## Industry Standard Terms
 

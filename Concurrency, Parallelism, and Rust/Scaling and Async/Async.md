@@ -47,7 +47,7 @@ fn handle_connection(stream: TcpStream) {
 - How can we work around this?
 
 ## Threadpool
-- reuse a fixed number of threads (see [[Concurrency, Parallelism, and Rust/Threadpool|Threadpool]])
+- reuse a fixed number of threads (see [[Concurrency, Parallelism, and Rust/Homework Projects/Threadpool|Threadpool]])
 ```rust
 let tp = ThreadPool::new(8);
 loop {
@@ -559,12 +559,12 @@ async fn handle_client() {
 ![[Choose the Right Tool.png]]
 
 ## Related
-- [[Concurrency, Parallelism, and Rust/Threadpool|Threadpool]]
+- [[Concurrency, Parallelism, and Rust/Homework Projects/Threadpool|Threadpool]]
 - [[Concurrency, Parallelism, and Rust/Coroutines/Coroutines|Coroutines]]
 - [[Concurrency, Parallelism, and Rust/Coroutines/Limits of OS Threads and the Coroutine Abstraction|Limits of OS Threads and the Coroutine Abstraction]]
 - [[Concurrency, Parallelism, and Rust/Stack Management and Channels/Stack Management and Channels|Stack Management and Channels]]
-- [[Concurrency, Parallelism, and Rust/Deadlocks|Deadlocks]]
-- [[Concurrency, Parallelism, and Rust/Concurrency at scale|Concurrency at scale]]
+- [[Concurrency, Parallelism, and Rust/Correctness and Verification/Deadlocks|Deadlocks]]
+- [[Concurrency, Parallelism, and Rust/Scaling and Async/Concurrency Across Machines|Concurrency at scale]]
 
 ## Industry Standard Terms
 | Course term | Industry equivalent |

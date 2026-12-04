@@ -20,7 +20,7 @@
 
 - **Safety**: something bad never happens.
   - No path from the start reaches a bad state.
-  - An `assert` never fails, two threads are never in the critical section together, there is no [[Concurrency, Parallelism, and Rust/Deadlocks|deadlock]].
+  - An `assert` never fails, two threads are never in the critical section together, there is no [[Concurrency, Parallelism, and Rust/Correctness and Verification/Deadlocks|deadlock]].
 
 ![[Which are safe.png]]
 
@@ -137,9 +137,9 @@ handles.push(thread::spawn(move || {
 
 ## Related
 
-- [[Concurrency, Parallelism, and Rust/Deadlocks|Deadlocks]]: a deadlock is a safety violation (a reachable state with no moves)
+- [[Concurrency, Parallelism, and Rust/Correctness and Verification/Deadlocks|Deadlocks]]: a deadlock is a safety violation (a reachable state with no moves)
 - [[Concurrency, Parallelism, and Rust/Writing Multithreaded Code/Data Races and Interleavings|Data Races and Interleavings]]
-- [[Concurrency, Parallelism, and Rust/Threads and Shared State in Rust|Threads and Shared State in Rust]]
+- [[Concurrency, Parallelism, and Rust/Introduction to Rust/Threads and Shared State in Rust|Threads and Shared State in Rust]]
 - [[Concurrency, Parallelism, and Rust/Threads and Cores/Non-Deterministic Interleaving Invariant|Non-Deterministic Interleaving Invariant]]
 
 ## Industry Standard Terms

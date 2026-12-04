@@ -2,7 +2,7 @@
 
 This note asks how to execute a large dependency graph over a lot of data on **one machine**. It starts with the naive answers (a thread per node, per data item), shows why they break down at scale, derives what we actually need, and arrives at the **thread pool**. It then refines the pool (contention, one queue per thread, **work stealing**, the **injector queue**), steps back to see that a pool is a second scheduler layered on top of the OS one, and ends with when pools work, Rayon, and core pinning.
 
-The Homework 7 implementation of a pool is covered separately in [[Concurrency, Parallelism, and Rust/Threadpool|Threadpool]]; this note is about *why* pools exist and how they scale.
+The Homework 7 implementation of a pool is covered separately in [[Concurrency, Parallelism, and Rust/Homework Projects/Threadpool|Threadpool]]; this note is about *why* pools exist and how they scale.
 
 ---
 
@@ -101,7 +101,7 @@ flowchart LR
     T1 -->|run to completion, then repeat| Q
 ```
 
-The precise loop (with the condition variable used for waiting) is specified in [[Concurrency, Parallelism, and Rust/Threadpool#Worker Loop Specification|Threadpool: Worker Loop Specification]].
+The precise loop (with the condition variable used for waiting) is specified in [[Concurrency, Parallelism, and Rust/Homework Projects/Threadpool#Worker Loop Specification|Threadpool: Worker Loop Specification]].
 
 ### Work Is a Closure
 
@@ -125,7 +125,7 @@ The precise loop (with the condition variable used for waiting) is specified in 
 Some things to worry about with a single shared queue:
 
 - **Every thread** in the pool takes work from the **same queue**.
-- So every thread **contends** for that one shared queue: the queue is protected by a lock (see [[Concurrency, Parallelism, and Rust/Writing Multithreaded Code/Mutual Exclusion Locks|Mutual Exclusion Locks]]), and every take and every submit must acquire it. The more threads and the smaller the pieces of work, the more time threads spend waiting on that lock instead of working. The lock's cache line also bounces between cores on every acquisition (see [[Concurrency, Parallelism, and Rust/Cache Coherence|Cache Coherence]]).
+- So every thread **contends** for that one shared queue: the queue is protected by a lock (see [[Concurrency, Parallelism, and Rust/Writing Multithreaded Code/Mutual Exclusion Locks|Mutual Exclusion Locks]]), and every take and every submit must acquire it. The more threads and the smaller the pieces of work, the more time threads spend waiting on that lock instead of working. The lock's cache line also bounces between cores on every acquisition (see [[Concurrency, Parallelism, and Rust/Memory Models/Cache Coherence|Cache Coherence]]).
 
 ---
 
@@ -274,7 +274,7 @@ The broader lesson: to get performance we need to think **up and down the stack*
 
 ## Related
 
-- [[Concurrency, Parallelism, and Rust/Threadpool|Threadpool]]: the Homework 7 implementation of a shared-queue pool
+- [[Concurrency, Parallelism, and Rust/Homework Projects/Threadpool|Threadpool]]: the Homework 7 implementation of a shared-queue pool
 - [[Concurrency, Parallelism, and Rust/Decomposition/Decomposition|Decomposition]]: functional, domain, and hybrid decomposition
 - [[Concurrency, Parallelism, and Rust/Decomposition/Dynamic Allocation and Granularity|Dynamic Allocation and Granularity]]: the pull model and task granularity
 - [[Concurrency, Parallelism, and Rust/Decomposition/Deep Dive|Decomposition Deep Dive]]: work-stealing scheduling
