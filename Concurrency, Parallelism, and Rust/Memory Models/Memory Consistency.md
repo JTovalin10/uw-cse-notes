@@ -153,6 +153,8 @@ r0 = y.load()    r1 = x.load()
 - One run; your counts will differ.
 - The "impossible" `0 0` is by far the most common result, which shows that store buffering is not a rare corner case but the typical outcome when both threads start together.
 
+For how the buffer works step by step, the three rules it follows, and how `SeqCst` fixes the `0 0` result, see [[Concurrency, Parallelism, and Rust/Memory Models/Store Buffers|Store Buffers]].
+
 ---
 
 ## Relaxed Ordering
@@ -356,6 +358,7 @@ Pretend there is one shared line at memory and cores take turns, each in the ord
 ## Related
 
 - [[Concurrency, Parallelism, and Rust/Memory Models/Cache Coherence|Cache Coherence]]: coherence orders one location; consistency orders many
+- [[Concurrency, Parallelism, and Rust/Memory Models/Store Buffers|Store Buffers]]: how a store waits in a queue, and why `0 0` happens
 - [[Concurrency, Parallelism, and Rust/Writing Multithreaded Code/Memory Reordering and Fences|Memory Reordering and Fences]]: compiler and hardware reordering, `mfence`
 - [[Concurrency, Parallelism, and Rust/Threads and Cores/SMT and Out-of-Order Execution|SMT and Out-of-Order Execution]]
 - [[Concurrency, Parallelism, and Rust/Writing Multithreaded Code/Data Races and Interleavings|Data Races and Interleavings]]

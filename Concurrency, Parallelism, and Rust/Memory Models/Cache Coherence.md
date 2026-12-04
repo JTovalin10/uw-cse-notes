@@ -51,6 +51,49 @@ For each memory location:
 
 ---
 
+## Snooping: Every Cache Watches a Bus
+
+- Each core's cache has to tell the others what it is doing, and the others have to listen so they can adjust their own copy.
+- The caches share a **bus**. Every request goes on the bus, and every cache **snoops** (listens) to it.
+
+![[Memory Bus Requests.png]]
+
+---
+
+## The Bus Requests
+
+A core sends a bus request when it needs data it does not have, or when it must tell the other caches to drop their copies.
+
+| Request | Plain meaning | Sent when | Fetches the data? | What the other caches do |
+|---|---|---|---|---|
+| `BusRd` | "I want to **read** this line. Give me a copy." | Read miss (state I) | Yes | They may keep their copies. M flushes and goes to S; E goes to S; S stays S |
+| `BusRdX` | "I want to **write** this line. Give me a copy, and everyone else drop theirs." | Write miss (state I) | Yes | All copies go to I (M flushes first) |
+| `BusUpgr` | "I already have this line and want to **write** it. Everyone else drop theirs." | Write hit while in S | **No**, I already have it | S copies go to I |
+
+- **Flush** is not a request, it is a reply: a cache holding the line in M puts the data on the bus so the requester gets the correct value, and memory is updated at the same time.
+
+### BusRd vs BusRdX
+
+- Both fetch the data. The difference is **what the core is going to do with it**.
+- `BusRd` is for reading, so other caches can keep their copies and everyone ends up in S.
+- `BusRdX` is for writing, so the core must be the **only** holder afterwards: the X stands for exclusive (read with intent to modify). Every other copy is invalidated.
+
+### BusRdX vs BusUpgr
+
+- Both are for writing, and both invalidate the other copies.
+- The difference is **whether the core already holds the data**. A core in I has nothing, so it sends `BusRdX` (fetch and invalidate). A core in S already has the data, so it sends `BusUpgr` (invalidate only, no data transfer).
+
+### Which one is it?
+
+1. Does my core already have the line (state M, E, or S)?
+   - Reading: no request.
+   - Writing in M or E: no request. Writing in S: `BusUpgr`.
+2. Does my core not have the line (state I)?
+   - Reading: `BusRd`.
+   - Writing: `BusRdX`.
+
+---
+
 ## MSI: Three States Per Copy
 
 - Each cache keeps a state per line.
@@ -70,15 +113,7 @@ For each memory location:
   - No valid copy.
   - Don't use it for an access.
 
----
-
-## Snooping: Every Cache Watches a Bus
-
-- We need to tell the others what we are doing.
-- Caches must also listen, to check what they need to adjust.
-- A cache holding the line in M answers a `BusRd` or `BusRdX` by **flushing**: it sends the data on the bus, and memory is updated at the same time.
-
-![[Memory Bus Requests.png]]
+### How MSI Reacts
 
 - When writing, we change our state to M. This can leave the main memory copy out of date, but because we notify the bus that the line is modified, we know the value is invalid at the other cores.
   - `BusUpgr` asks the others to invalidate their copies.
@@ -89,6 +124,94 @@ For each memory location:
 ### MSI as a State Machine
 
 ![[MSI as a state machine.png]]
+
+#### State Changes: With and Without a Bus Request (MSI)
+
+A state change only sends a bus request when the core needs data it does not have, or must tell other caches to drop their copies.
+
+**Sends a bus request:**
+
+| Change | Why | Request |
+|---|---|---|
+| I → S | read miss | `BusRd` |
+| I → M | write miss | `BusRdX` |
+| S → M | write hit; other caches may hold copies | `BusUpgr` |
+
+**No bus request:**
+
+| Change | Why |
+|---|---|
+| S → S, M → M | read hit, or write hit in M |
+| M → S | another core reads (M also flushes its data) |
+| M → I | another core writes (M also flushes its data) |
+| S → I | another core writes or upgrades |
+
+- MSI has no E state, so a read followed by a write always costs two requests (`BusRd`, then `BusUpgr`), even if nobody else has the line.
+
+---
+
+## MESI: An Exclusive State
+
+- A common case: `x += 1` on data no other core is using. It reads `x`, then writes it.
+- In MSI, that read-then-write sends two requests: `BusRd`, then `BusUpgr`.
+- **E (Exclusive)**: no other cache has a valid copy, and it matches memory.
+  - A read miss when no other cache has a valid copy gets E.
+  - A write to E becomes M silently: no bus request.
+  - Another core's read turns E into S.
+- MESI reduces the traffic on the memory bus.
+- E means no other cache has a copy, so there is no one to invalidate: a write in E only changes the cache's own state (E to M) and sets the dirty bit.
+
+### MESI as a State Machine
+
+![[Pasted image 20261203164646.png]]
+
+#### Diagram Labels
+
+- **Read hit (RH)**: the core already has the data (M, E, or S). No bus request.
+- **Read miss**: the core does not have it (I). It sends `BusRd`.
+  - **RMS**: another cache has it, so go to S.
+  - **RME**: no other cache has it, so go to E.
+- **Write hit (WH)**: the core already has the data, and what it does depends on the state:
+  - State **M**: no bus request, stays M.
+  - State **E**: no bus request, the state changes to M.
+  - State **S**: send `BusUpgr` (tells the other caches to drop their copies), then the state changes to M.
+- **Write miss (WM)**: the core does not have it. It sends `BusRdX` and goes to M.
+- **Snoop hit on a read (SHR)**: another core reads a line I have. M flushes, then M and E go to S.
+- **Snoop hit on a write (SHW)**: another core writes a line I have. My copy goes to I (M flushes first).
+
+#### State Changes: With and Without a Bus Request (MESI)
+
+**Sends a bus request:**
+
+| Change | Why | Request |
+|---|---|---|
+| I → E | read miss, no other cache has it | `BusRd` |
+| I → S | read miss, another cache has it | `BusRd` |
+| I → M | write miss | `BusRdX` |
+| S → M | write hit; other caches may hold copies | `BusUpgr` |
+
+**No bus request:**
+
+| Change | Why |
+|---|---|
+| E → M | write hit; no other cache has a copy, so nobody to tell |
+| E → E, S → S, M → M | read hit, or write hit in M |
+| E → S | another core reads |
+| E → I | another core writes |
+| M → S | another core reads (M also flushes its data) |
+| M → I | another core writes (M also flushes its data) |
+| S → I | another core writes or upgrades |
+
+- The only difference from MSI is E: a read then a write costs one request (`BusRd`) instead of two.
+
+---
+
+## More States
+
+![[More States.png]]
+
+- **O (Owned)**, in MOESI: the owner keeps a modified line while others share it, and writes it back later. There is no write-back on every read by another core.
+- **F (Forward)**, in MESIF: of the shared copies, one is chosen to answer requests, so several caches don't answer at once.
 
 ---
 
@@ -114,27 +237,6 @@ For each memory location:
 
 ---
 
-## MESI: An Exclusive State
-
-- A common case: `x += 1` on data no other core is using. It reads `x`, then writes it.
-- In MSI, that read-then-write sends two requests: `BusRd`, then `BusUpgr`.
-- **E (Exclusive)**: no other cache has a valid copy, and it matches memory.
-  - A read miss when no other cache has a valid copy gets E.
-  - A write to E becomes M silently: no bus request.
-  - Another core's read turns E into S.
-- MESI reduces the traffic on the memory bus.
-
----
-
-## More States
-
-![[More States.png]]
-
-- **O (Owned)**, in MOESI: the owner keeps a modified line while others share it, and writes it back later. There is no write-back on every read by another core.
-- **F (Forward)**, in MESIF: of the shared copies, one is chosen to answer requests, so several caches don't answer at once.
-
----
-
 ## Coherence Costs Time
 
 - We can have **false sharing** (see [[Concurrency, Parallelism, and Rust/Threads and Cores/False Sharing|False Sharing]]).
@@ -153,6 +255,7 @@ For each memory location:
 - [[Concurrency, Parallelism, and Rust/Threads and Cores/False Sharing|False Sharing]]: invalidation mechanics and cache line padding
 - [[Concurrency, Parallelism, and Rust/Threads and Cores/Cache Topology and Scheduler Queues|Cache Topology and Scheduler Queues]]
 - [[Concurrency, Parallelism, and Rust/Writing Multithreaded Code/Memory Reordering and Fences|Memory Reordering and Fences]]: consistency vs coherence
+- [[Concurrency, Parallelism, and Rust/Memory Models/Store Buffers|Store Buffers]]: why a store can wait while a line is fetched with `BusRdX` or `BusUpgr`
 - [[Datacenter Systems/Server Memory Systems/Memory Consistency and Cache Coherence|Memory Consistency and Cache Coherence]]
 - [[Hardware & Software Interface/Cache/Cache Organization|Cache Organization]]
 

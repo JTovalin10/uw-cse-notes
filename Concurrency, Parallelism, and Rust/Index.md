@@ -84,6 +84,7 @@ Course notes covering concurrency primitives, parallel decomposition, memory saf
 ### Memory Models
 - [[Concurrency, Parallelism, and Rust/Memory Models/Cache Coherence|Cache Coherence]] — Write-back and write-allocate caches, coherence guarantees, MSI/MESI/MOESI/MESIF states, snooping vs directories, false sharing, and why coherence is not atomicity
 - [[Concurrency, Parallelism, and Rust/Memory Models/Memory Consistency|Memory Consistency]] — Coherence vs consistency, sequential consistency, store buffers and x86-TSO, SC/TSO/PSO/ARM reordering table, fences, message passing, compiler reordering, and the data-race rule in C, C++ and Rust
+- [[Concurrency, Parallelism, and Rust/Memory Models/Store Buffers|Store Buffers]] — Why stores wait in a FIFO queue, the three rules (own loads check the buffer, others cannot see it, later loads do not wait), the store-buffering `0 0` example, and how `SeqCst` drains the buffer
 
 ### Scaling and Async
 - [[Concurrency, Parallelism, and Rust/Scaling and Async/Concurrency at Scale|Concurrency at Scale]] — Why a thread per node/data item fails, fixed-size thread pools of run-to-completion closures, contention, per-thread queues with work stealing and the injector queue, pools as a second scheduling layer, CPU-bound vs I/O-bound work, Rayon `par_iter`, and core pinning
